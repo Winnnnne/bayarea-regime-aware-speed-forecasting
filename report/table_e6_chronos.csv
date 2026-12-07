@@ -1,0 +1,4 @@
+horizon,n,MAE_chronos_bolt,MAE_lightgbm,MAE_persistence,chronos_80pct_coverage
+15 min,7360,1.1875,0.9933,1.2325,0.8697
+30 min,7360,1.6315,1.3707,1.8801,0.8408
+60 min,7360,2.3264,1.7803,3.0907,0.8003
