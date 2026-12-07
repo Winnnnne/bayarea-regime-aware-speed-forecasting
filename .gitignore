@@ -1,0 +1,8 @@
+# large or derived data: pems_d4.parquet is distributed as a GitHub release asset
+data/processed/*.parquet
+data/raw/*.xml
+*.duckdb
+.ipynb_checkpoints/
+__pycache__/
+.venv/
+.DS_Store
