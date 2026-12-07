@@ -1,0 +1,441 @@
+% ============================================================================
+% TAIMMA 2027 submission (Springer CCIS, LNCS format) -- complete source.
+% Overleaf: New Project > Upload Project, or start from the Springer LNCS
+% template and replace main.tex with this file. Upload these figure files to
+% the project root (they are produced by Notebook_A and Notebook_E):
+%   fig_study_area.png, fig_e1_mae_horizon.png, fig_e2_ablation.png,
+%   fig_e4_coverage_regimes.png
+% Lines starting with "% TODO" need your decision or a quick check.
+% ============================================================================
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks]{hyperref}
+\providecommand{\doi}[1]{\url{https://doi.org/#1}}
+
+\begin{document}
+
+\title{Average Coverage Hides Congestion: Regime-Aware Evaluation of Post-Pandemic Freeway Speed Forecasting in the San Francisco Bay Area}
+\titlerunning{Regime-Aware Evaluation of Freeway Speed Forecasting}
+
+% TODO: confirm the author list, order and e-mails with your mentor.
+% Single-blind review: full names, complete institutional address and e-mails are required.
+% TODO (optional, encouraged by Springer): add ORCID iDs, e.g. Vu Nguyen\inst{1}\orcidID{0000-0000-0000-0000}
+\author{Vu Nguyen\inst{1} \and Tuan Anh Tran\inst{1} \and Thu Le\inst{1}\thanks{Corresponding author.}}
+\authorrunning{V. Nguyen et al.}
+\institute{FPT University, Lot E2a-7, D1 Street, Saigon Hi-Tech Park,\\ Tang Nhon Phu Ward, Ho Chi Minh City, Viet Nam\\
+\email{nguuyenvu5206@gmail.com, tuananh77zt@gmail.com, thulvm@fpt.edu.vn}}
+
+\maketitle
+
+\begin{abstract}
+Hybrid work has changed weekday commuting on San Francisco Bay Area freeways, yet forecasting studies usually report network-wide averages that can hide when forecasts fail. Using 15-minute Caltrans PeMS data from 100 stations on US-101, I-280 and I-880 (2023--2024, 7.0 million records) joined with hourly weather from three airport stations, we first quantify regime differences: in weekday peak periods, Tuesday--Thursday traffic is congested 54.7\% more often than on Mondays and Fridays (89 of 100 stations, paired Wilcoxon $p<0.001$), and rain hours raise the congestion share by 18.1\%. A global LightGBM model gives the lowest error at every horizon (MAE 1.15, 1.61 and 1.99~mph at 15, 30 and 60 minutes), outperforming persistence by 14--32\% and a zero-shot Chronos-Bolt foundation model by 16--24\%, and transfers to unseen stations with at most 2.9\% higher error. Ablation shows that calendar and seasonal-lag features drive accuracy, whereas weather covariates add at most 0.015~mph even during rain. Split conformal intervals reach 0.895 coverage overall but only 0.46 when traffic is already congested; regime-conditional (Mondrian) calibration restores 0.88--0.91 coverage in congested and peak regimes while narrowing intervals in free flow. Congestion-onset warnings remain difficult (F1 $\le$ 0.57), which motivates regime-aware evaluation for intelligent transportation systems (ITS) aimed at reducing traffic emissions.
+
+\keywords{intelligent transportation system (ITS) \and traffic emissions \and traffic speed forecasting \and hybrid work \and conformal prediction \and Mondrian conformal prediction}
+\end{abstract}
+
+% ============================================================================
+\section{Introduction}
+
+Intelligent transportation systems (ITS) help agencies manage freeway capacity, inform travellers and reduce the fuel use and emissions caused by stop-and-go traffic. Short-term speed forecasts, 15 to 60 minutes ahead, are a core input to these systems: they drive congestion warnings, ramp metering and route guidance. In the San Francisco Bay Area, the freeway corridors that link San Francisco, the Peninsula, the East Bay and Silicon Valley (US-101, I-280 and I-880) carry much of the region's technology-sector commuting. Since the pandemic, working from home has become a lasting part of many jobs~\cite{barrero2021}, and hybrid schedules often concentrate office attendance on mid-week days. Weekday traffic is therefore no longer a single repeating pattern, and models and benchmarks built on pre-pandemic data may describe a commute that no longer exists.
+
+Forecasting studies usually summarise performance with one network-wide error and, when uncertainty is reported, one marginal coverage rate. Such averages are dominated by free-flow hours, which make up most of the day. Traffic operators, however, act during peak periods and congestion, where forecasts are hardest. A system can therefore look accurate and well calibrated on average while failing in the regimes that matter. At the same time, pre-trained time-series foundation models~\cite{chronos,timesfm} promise zero-shot forecasting, but their value relative to covariate-aware global models on fresh traffic data is not well documented.
+
+This paper evaluates short-term speed forecasting on 100 PeMS District 4 stations for 2023--2024 with an explicit focus on traffic regimes. We address three research questions. \textbf{RQ1:} how strongly do office days and rain change peak congestion on these corridors? \textbf{RQ2:} which forecasting approach is most accurate across horizons, how does it compare with a zero-shot foundation model, does it transfer to unseen stations, and which features drive its accuracy? \textbf{RQ3:} are prediction intervals and congestion warnings reliable in the regimes where operators need them? Our contributions are:
+\begin{enumerate}
+\item \textbf{Regime-resolved traffic profiling.} Using station-level paired tests rather than millions of autocorrelated records, we show that weekday-peak congestion is 54.7\% more frequent on Tuesday--Thursday than on Mondays and Fridays (89 of 100 stations) and 18.1\% more frequent in rain hours, with weather taken from the nearest of three airport stations.
+\item \textbf{A stress-tested benchmark.} We compare six forecasting approaches at three horizons with station-level significance tests, add a zero-shot Chronos-Bolt foundation model, test transfer to unseen stations, and measure the contribution of each feature group by ablation.
+\item \textbf{Regime-aware uncertainty.} We show that marginal split conformal intervals that meet the 90\% target overall cover only 46\% of outcomes under congestion, and that Mondrian conformal calibration on regimes known at forecast time restores near-nominal coverage in every peak and congestion regime.
+\item \textbf{Realistic congestion-onset warning.} We evaluate warnings on a strict onset definition (free flow now, congestion at $t+h$), which persistence cannot detect by construction, and report the resulting precision--recall operating points.
+\end{enumerate}
+
+The remainder of the paper reviews related work (Sect.~\ref{sec:related}), describes the data and methods (Sects.~\ref{sec:data}--\ref{sec:methods}) and the evaluation protocol (Sect.~\ref{sec:setup}), presents results (Sect.~\ref{sec:results}) and discusses their implications and limitations (Sect.~\ref{sec:discussion}). Fig.~\ref{fig:pipeline} summarises the full pipeline.
+
+% ============================================================================
+\section{Related Work}\label{sec:related}
+
+\paragraph{Short-term traffic forecasting.}
+Classical approaches include ARIMA-type models~\cite{box2015} and simple heuristics such as persistence and historical averages, which remain strong baselines at short horizons. Gradient-boosted trees such as LightGBM~\cite{lightgbm} and XGBoost~\cite{xgboost} are widely used for tabular forecasting because they capture non-linear interactions and accept exogenous covariates, and tree ensembles remain competitive with deep networks on many tabular tasks~\cite{grinsztajn2022}. Graph-based spatiotemporal networks such as DCRNN~\cite{dcrnn} exploit an explicit sensor graph and are usually evaluated on the pre-pandemic PEMS-BAY snapshot. We do not include graph models; instead, we ask whether a graph-free global model transfers to stations it has never seen, which is the practical question when new detectors are added to a network.
+
+\paragraph{Time-series foundation models.}
+Pre-trained models such as Chronos~\cite{chronos}, TimesFM~\cite{timesfm}, Time-MoE~\cite{timemoe} and Sundial~\cite{sundial} forecast unseen series without task-specific training. Their accuracy on short-horizon traffic data, relative to models that use calendar and traffic covariates, is still an open empirical question; we evaluate Chronos-Bolt, a fast variant of Chronos, in a zero-shot setting.
+
+\paragraph{Uncertainty quantification.}
+Split conformal prediction turns any point forecaster into intervals with a distribution-free marginal coverage guarantee under exchangeability~\cite{angelopoulos2023}. Marginal guarantees hold on average over all test points and can hide under-coverage in subgroups, and time-series data violate exchangeability~\cite{barber2023}. Mondrian conformal predictors~\cite{vovk2005,bostrom2020} calibrate separately within categories defined by the input, which yields validity within each category. We use this idea with categories that encode the traffic regime at forecast time.
+
+% ============================================================================
+\section{Data}\label{sec:data}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=left, font=\scriptsize, text width=5.1cm,
+              minimum height=2.25cm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box, fill=teal!8]    (d) at (0,0)      {\textbf{1. Data}\\Caltrans PeMS D4: 100 stations,\\15-min speed, flow, occupancy, 2023--24\\NOAA GHCNh: SJC, SFO, OAK,\\hourly, UTC $\to$ local time\\VDS coordinates $\to$ nearest airport};
+\node[box, fill=teal!8]    (f) at (6.2,0)    {\textbf{2. Features} (DuckDB window SQL)\\speed lags, 1-h mean, flow, occupancy,\\1-day and 1-week lags, calendar,\\office day, previous-hour weather;\\targets at 15, 30 and 60 min};
+\node[box, fill=orange!10] (m) at (6.2,-2.75) {\textbf{3. Models} (train / calibration / test)\\persistence, seasonal naive (day, week),\\historical average, Ridge,\\global LightGBM,\\Chronos-Bolt (zero-shot)};
+\node[box, fill=orange!10] (e) at (0,-2.75)  {\textbf{4. Evaluation}\\RQ1: office-day and rain effects\\\phantom{RQ1: }(paired Wilcoxon by station)\\RQ2: accuracy, unseen stations, ablation\\RQ3: marginal vs.\ Mondrian conformal,\\\phantom{RQ3: }congestion-onset warning};
+\draw[arr] (d.east) -- (f.west);
+\draw[arr] (f.south) -- (m.north);
+\draw[arr] (m.west) -- (e.east);
+\end{tikzpicture}
+\caption{Overview of the pipeline: data integration, feature construction, models and the evaluation of the three research questions.}\label{fig:pipeline}
+\end{figure}
+
+
+\paragraph{Traffic data.}
+We use 15-minute aggregates of loop-detector data from Caltrans PeMS District 4~\cite{pems} for 100 mainline stations on US-101, I-280 and I-880 from 1 January 2023 to 31 December 2024 (Table~\ref{tab:data}). Each record contains mean speed (mph), total flow and occupancy. The table has one record per station and interval (7{,}017{,}600 records); 4{,}500 records (0.06\%) have no valid speed and are excluded from evaluation. Station coordinates from the PeMS vehicle detector station (VDS) configuration file, accessed in December 2026, are available for 98 stations, which span latitudes 37.21--38.08$^\circ$N, from Marin County to south San Jose (Fig.~\ref{fig:area}).
+
+\paragraph{Weather data.}
+Hourly temperature and precipitation come from NOAA's Global Historical Climatology Network-hourly (GHCNh)~\cite{ghcnh} for San Jose (SJC), San Francisco (SFO) and Oakland (OAK) international airports. Each airport has at least 99.8\% of hours available in 2023--2024. Observation times are converted from UTC to Pacific local time, including daylight saving time, and reports within the same hour are aggregated (mean temperature, maximum precipitation). Each traffic station is assigned to its nearest airport (38 stations to SJC, 33 to OAK and 27 to SFO); the two stations without coordinates receive the three-airport average. Rain varies along the corridor: SFO recorded 873 rain hours over the two years, against 699 at OAK and 628 at SJC. The descriptive analysis (RQ1) uses the observation of the same hour; forecasting features use the previous hour, so no report issued after the forecast time is used.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Dataset and evaluation splits.}\label{tab:data}
+\begin{tabular}{ll}
+\toprule
+Item & Value \\
+\midrule
+Traffic source & Caltrans PeMS District 4, 15-min aggregates \\
+Stations & 100 mainline stations on US-101, I-280, I-880 \\
+Period & 1 Jan 2023 -- 31 Dec 2024 (731 days) \\
+Records & 7{,}017{,}600 (4{,}500 without valid speed) \\
+Weather source & NOAA GHCNh, airports SJC, SFO, OAK (hourly) \\
+Training period & 8 Jan 2023 -- 30 Jun 2024 (25\% subsample: 1{,}294{,}746 rows) \\
+Calibration period & 1 Jul -- 30 Sep 2024 (883{,}200 rows) \\
+Test period & 1 Oct -- 31 Dec 2024 (883{,}200 rows) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.52\textwidth]{fig_study_area.png}
+\caption{The 98 PeMS stations with known coordinates, coloured by the nearest airport weather station (stars).}\label{fig:area}
+\end{figure}
+
+% ============================================================================
+\section{Methods}\label{sec:methods}
+
+\subsection{Regime Analysis (RQ1)}
+We restrict RQ1 to weekday peak periods (06:00--10:00 and 15:00--19:00) and exclude US federal holidays. For each station we compute the mean speed and the congestion share (fraction of intervals with speed below 45~mph) separately for office days (Tuesday--Thursday) and for Mondays and Fridays, and separately for hours with and without measurable precipitation at the nearest airport. Differences are tested with the paired Wilcoxon signed-rank test across the 100 stations. Using the station as the unit of analysis avoids treating millions of autocorrelated 15-minute records as independent observations.
+
+\subsection{Forecasting Task and Models (RQ2)}
+Let $v_{i,t}$ denote the mean speed at station $i$ in interval $t$. Given the information available at $t$, we predict $v_{i,t+h}$ for $h\in\{1,2,4\}$, i.e., 15, 30 and 60 minutes ahead. The feature vector contains recent speeds ($v_{i,t}$, lags of 1, 2 and 4 intervals and a one-hour moving average), current and lagged flow and occupancy, the speeds observed one day and one week before the target time ($v_{i,t+h-96}$ and $v_{i,t+h-672}$), calendar variables (time of day and its sine and cosine, day of week, office day, federal holiday), structural variables (freeway, number of lanes, station identifier) and the temperature and precipitation of the previous hour at the nearest airport. All lagged features are computed with SQL window functions partitioned by station on a complete 15-minute grid.
+
+We compare six approaches. \textit{Persistence} predicts $\hat v_{i,t+h}=v_{i,t}$. \textit{Seasonal naive} forecasts use the speed at the same target time one day ($v_{i,t+h-96}$) or one week ($v_{i,t+h-672}$) earlier. \textit{Historical average} uses the training-period mean speed of station $i$ for the weekday and time of day of the target. \textit{Ridge regression}~\cite{hoerl1970} uses the numerical features after median imputation and standardisation. The \textit{global LightGBM} regressor~\cite{lightgbm} is trained jointly on all stations, one model per horizon. Finally, \textit{Chronos-Bolt} (small)~\cite{chronos} is applied zero-shot to the univariate speed history of each station.
+
+\subsection{Regime-Conditional Split Conformal Prediction (RQ3)}
+For each horizon we compute non-conformity scores $s_j=|y_j-\hat y_j|$ of the LightGBM model on a calibration period that follows the training period. The marginal split conformal interval is $[\hat y-\hat q,\ \hat y+\hat q]$, where $\hat q$ is the $\lceil (n+1)(1-\alpha)\rceil$-th smallest of the $n$ calibration scores~\cite{angelopoulos2023}. The Mondrian variant assigns each forecast to one of four categories
+\begin{equation}
+\kappa(i,t)=2\cdot\mathbf{1}[v_{i,t}<45]+\mathbf{1}[t\in\mathcal{P}],
+\end{equation}
+where $\mathcal{P}$ is the set of non-holiday weekday peak intervals. Both indicators are known at forecast time. A separate quantile $\hat q_\kappa$ is computed from the calibration scores of each category, and the interval for a test forecast in category $\kappa$ is $[\hat y-\hat q_\kappa,\ \hat y+\hat q_\kappa]$. We use $\alpha=0.1$.
+
+\subsection{Congestion-Onset Warning (RQ3)}
+An onset event at horizon $h$ occurs when $v_{i,t}\ge 45$ and $v_{i,t+h}<45$~mph, i.e., a currently free-flowing station becomes congested. An alarm is raised for a free-flowing station when (a) the LightGBM forecast falls below 45~mph, (b) it falls below 50~mph, or (c) the lower bound of the Mondrian interval falls below 45~mph; rule (a) is also applied to Ridge. Persistence never raises an onset alarm, because its forecast equals the current free-flow speed.
+
+% ============================================================================
+\section{Experimental Setup}\label{sec:setup}
+
+All models share one chronological split (Table~\ref{tab:data}): training from 8 January 2023 (after the one-week lag warm-up) to 30 June 2024, calibration from 1 July to 30 September 2024, and testing from 1 October to 31 December 2024 (92 days). Chronological splitting prevents information from the future from entering training~\cite{bergmeir2012}. Ridge and LightGBM are trained on a deterministic 25\% subsample of the training rows, selected by hashing the station and timestamp. LightGBM uses 600 trees, learning rate 0.05, 63 leaves, at least 50 samples per leaf and 0.8 row and column subsampling, and is run with three seeds (0, 1, 2). Ablation and spatial-transfer runs use seed 0.
+
+\paragraph{Ablation.} We retrain LightGBM without one feature group at a time: weather; station identity (identifier, freeway, lanes); flow and occupancy; seasonal lags; calendar.
+
+\paragraph{Spatial transfer.} The 100 stations are split at random into five folds of 20. Each fold is predicted by a model trained on the other 80 stations without the station identifier, and compared with the same model trained on all stations.
+
+\paragraph{Foundation model.} Chronos-Bolt is evaluated on 20 randomly chosen stations, with forecast origins at 00:00, 06:00, 12:00 and 18:00 of each test day (7{,}360 forecasts per horizon) and a context of 512 intervals (5.3 days); LightGBM and persistence are scored on the same origins.
+
+\paragraph{Metrics and tests.} We report MAE and RMSE in mph, the empirical coverage and mean width of 90\% intervals, and recall, precision and F1 for onset warnings. Model comparisons use paired Wilcoxon signed-rank tests on per-station MAE~\cite{demsar2006}.
+
+\paragraph{Implementation.} Data processing uses DuckDB~\cite{duckdb} and Python; models use scikit-learn~\cite{sklearn}, LightGBM and the \texttt{chronos-forecasting} package. All experiments run on a CPU-only Google Colab instance; the full pipeline takes about one hour.
+
+% ============================================================================
+\section{Results}\label{sec:results}
+
+\subsection{Office-Day and Rain Effects (RQ1)}
+
+Mean speed differs widely across stations, from 54.17~mph at the most congested station to 67.60~mph at the freest-flowing one, and speed is strongly autocorrelated (0.926 at a lag of 15 minutes and 0.561 at 24 hours). Table~\ref{tab:rq1} summarises the regime comparison. During weekday peak periods, Tuesday--Thursday traffic was congested 19.7\% of the time versus 12.7\% on Mondays and Fridays, a relative increase of 54.7\%; mean peak speed fell from 57.5 to 55.0~mph ($-$4.4\%). Congestion was more frequent on office days at 89 of the 100 stations, and peak speed was lower at 92. Peak hours with measurable rain at the nearest airport had a congestion share of 20.0\% versus 16.9\% in dry hours (+18.1\%; higher at 65 stations) and a mean speed 5.4\% lower (lower at 89 stations). All four differences are significant ($p<0.001$). These are observational associations: the data do not record individual work arrangements or causal weather effects.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Weekday peak traffic (06--10 and 15--19~h, holidays excluded) by day type and rain. Congestion share: fraction of intervals below 45~mph. Stations: number of the 100 stations whose value moves in the same direction as the network mean. $p$: paired Wilcoxon test across stations.}\label{tab:rq1}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrr}
+\toprule
+Comparison & Metric & Group & Ref. & Change & Stations & $p$ \\
+\midrule
+Tue--Thu vs.\ Mon/Fri & cong.\ share & 0.197 & 0.127 & +54.7\% & 89 & $<$0.001 \\
+ & speed (mph) & 55.01 & 57.54 & $-$4.4\% & 92 & $<$0.001 \\
+Rain vs.\ dry hours & cong.\ share & 0.200 & 0.169 & +18.1\% & 65 & $<$0.001 \\
+ & speed (mph) & 53.04 & 56.08 & $-$5.4\% & 89 & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Forecasting Accuracy, Foundation Model and Spatial Transfer (RQ2)}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:mae} summarise point accuracy. LightGBM achieves the lowest MAE and RMSE at every horizon (MAE 1.145, 1.612 and 1.986~mph; seed s.d.\ $\le$ 0.002~mph). Its advantage over persistence grows with the horizon, from 14.3\% at 15 minutes to 31.9\% at 60 minutes, while Ridge improves on persistence by only 3.3--15.4\%. Seasonal naive and historical-average forecasts are far weaker (MAE 3.0--3.6~mph), confirming that recent dynamics dominate at these horizons. At the station level, LightGBM has a lower MAE than persistence at 92, 95 and 98 of the 100 stations for 15, 30 and 60 minutes, and lower than Ridge and the historical average at 98 stations for every horizon (all $p<10^{-16}$).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Point-forecast accuracy on the test period (1 Oct--31 Dec 2024, 100 stations), in mph. LightGBM: mean over three seeds (s.d.\ $\le$ 0.002 mph); it reduces MAE relative to persistence by 14.3\%, 19.3\% and 31.9\% at 15, 30 and 60 min. Best value per column in bold.}\label{tab:main}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{MAE} & \multicolumn{3}{c}{RMSE} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Model & 15 min & 30 min & 60 min & 15 min & 30 min & 60 min \\
+\midrule
+Persistence & 1.335 & 1.998 & 2.917 & 2.884 & 4.463 & 6.432 \\
+Seasonal naive (day) & 3.569 & 3.569 & 3.570 & 7.397 & 7.397 & 7.398 \\
+Seasonal naive (week) & 3.003 & 3.003 & 3.004 & 6.533 & 6.533 & 6.534 \\
+Historical average & 3.162 & 3.162 & 3.162 & 5.926 & 5.926 & 5.927 \\
+Ridge & 1.292 & 1.901 & 2.468 & 2.563 & 3.805 & 4.780 \\
+LightGBM (global) & \textbf{1.145} & \textbf{1.612} & \textbf{1.986} & \textbf{2.302} & \textbf{3.368} & \textbf{4.121} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_e1_mae_horizon.png}
+\caption{Test MAE by forecast horizon. LightGBM is the most accurate model at every horizon; its margin over persistence grows from 14\% at 15 minutes to 32\% at 60 minutes.}\label{fig:mae}
+\end{figure}
+
+On the 20-station subset (Table~\ref{tab:chronos}), zero-shot Chronos-Bolt is more accurate than persistence at every horizon, clearly so at 30 and 60 minutes, but LightGBM is 16.4\%, 15.9\% and 23.5\% more accurate at the three horizons. Chronos-Bolt's 10--90\% quantile intervals are reasonably calibrated (coverage 0.87, 0.84 and 0.80 for a nominal 0.80).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Zero-shot Chronos-Bolt (small) versus LightGBM and persistence on 20 randomly chosen stations, forecast origins at 00:00, 06:00, 12:00 and 18:00 of each test day ($n$ = 7{,}360 per horizon). MAE in mph; last column: empirical coverage of the Chronos-Bolt 10--90\% quantile interval.}\label{tab:chronos}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Horizon & Persistence & Chronos-Bolt & LightGBM & Chronos 80\% cov. \\
+\midrule
+15 min & 1.232 & 1.188 & \textbf{0.993} & 0.870 \\
+30 min & 1.880 & 1.631 & \textbf{1.371} & 0.841 \\
+60 min & 3.091 & 2.326 & \textbf{1.780} & 0.800 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Spatial transfer is strong (Table~\ref{tab:transfer}). Without the station identifier, predicting stations that were absent from training raises MAE by only 1.9\% (15 min) and 2.9\% (60 min) relative to the same model trained on all stations. The gap is statistically significant but small (median per-station gap 1.3\% and 2.1\%), and the unseen-station model still beats persistence at 96 and 99 of the 100 stations.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Spatial transfer to unseen stations (five folds of 20 held-out stations; station identifier removed). Gap is relative to the same model trained on all stations.}\label{tab:transfer}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{15 min} & \multicolumn{2}{c}{60 min} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Model & MAE & gap & MAE & gap \\
+\midrule
+Persistence & 1.335 & +16.0\% & 2.917 & +44.5\% \\
+LightGBM, with station identifier & 1.145 & $-$0.5\% & 1.989 & $-$1.5\% \\
+LightGBM, no identifier, seen stations & 1.151 & 0.0\% & 2.019 & 0.0\% \\
+LightGBM, no identifier, unseen stations & 1.173 & +1.9\% & 2.076 & +2.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The ablation in Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} shows that calendar features and seasonal lags matter most at 60 minutes (MAE increases of 0.182 and 0.132~mph when removed, and 0.332 and 0.303~mph during office-day peaks), followed by station identity (0.039) and flow and occupancy (0.020). Weather features contribute almost nothing: removing them changes the 15-minute MAE by 0.001~mph overall and 0.015~mph in rain hours, and slightly lowers the 60-minute MAE ($-$0.005~mph).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Feature-group ablation for LightGBM (seed 0). First row: MAE of the full model (mph); other rows: MAE change when the group is removed (positive = the group helps). Rain: hours with precipitation at the nearest airport in the previous hour; office: office-day peak periods.}\label{tab:ablation}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{15 min} & \multicolumn{3}{c}{60 min} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Variant & all & rain & office & all & rain & office \\
+\midrule
+Full model (MAE) & 1.145 & 1.203 & 1.913 & 1.989 & 2.364 & 3.704 \\
+w/o weather & +0.001 & +0.015 & +0.004 & $-$0.005 & $-$0.011 & $-$0.015 \\
+w/o station identity & +0.010 & $-$0.005 & +0.051 & +0.039 & +0.010 & +0.124 \\
+w/o flow, occupancy & +0.032 & +0.032 & +0.096 & +0.020 & +0.072 & +0.060 \\
+w/o seasonal lags & +0.027 & +0.013 & +0.058 & +0.132 & +0.053 & +0.303 \\
+w/o calendar & +0.047 & +0.037 & +0.078 & +0.182 & +0.094 & +0.332 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{fig_e2_ablation.png}
+\caption{Increase in 60-minute MAE when each feature group is removed. Calendar features and seasonal lags matter most; removing weather slightly lowers the error.}\label{fig:ablation}
+\end{figure}
+
+\subsection{Regime-Aware Uncertainty and Onset Warning (RQ3)}
+
+Errors concentrate in a small share of the data (Table~\ref{tab:regimes}). At 60 minutes, LightGBM's MAE is 3.70~mph during office-day peaks and 7.04~mph when traffic is already congested, against 1.54~mph off-peak. Marginal split conformal intervals reach 0.895 coverage overall, close to the 0.90 target, but this average hides large failures: coverage is 0.750 during office-day peaks, 0.792 during Monday/Friday peaks and only 0.457 when traffic is congested, while free-flow hours are over-covered (0.922). The same pattern holds at 15 and 30 minutes (congested coverage 0.500 and 0.448). Mondrian calibration restores coverage to 0.882 (office-day peak), 0.906 (Monday/Friday peak) and 0.900 (congested) at 60 minutes, and narrows the intervals in free flow from 8.8 to 7.3~mph (Fig.~\ref{fig:coverage}). The price is honest uncertainty where it exists: intervals widen to 32.1~mph on average under congestion. Neither method reaches the target in rain hours (0.859 marginal, 0.852 Mondrian).
+
+\begin{table}[t]
+\centering
+\small
+\caption{Error and 90\% interval coverage by traffic regime at the 60-min horizon. Marginal: one split-conformal width for all rows (8.8 mph); Mondrian: separate widths for four categories known at forecast time (congested now $\times$ weekday peak). Office-day peak: Tue--Thu, 06--10 and 15--19~h. The 15-min horizon shows the same pattern (congested now: coverage 0.500 marginal vs.\ 0.906 Mondrian).}\label{tab:regimes}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{MAE (mph)} & \multicolumn{2}{c}{Coverage} & Width \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Regime & $n$ & LGBM & Pers. & marginal & Mondrian & Mondrian \\
+\midrule
+All & 882{,}800 & 1.99 & 2.92 & 0.895 & 0.897 & 8.7 \\
+Office-day peak & 121{,}600 & 3.70 & 6.00 & 0.750 & 0.882 & 16.1 \\
+Mon/Fri peak & 76{,}800 & 3.24 & 4.94 & 0.792 & 0.906 & 15.2 \\
+Off-peak/weekend & 684{,}400 & 1.54 & 2.14 & 0.932 & 0.899 & 6.7 \\
+Rain (prev.\ hour) & 36{,}096 & 2.36 & 2.70 & 0.859 & 0.852 & 8.9 \\
+Congested now & 51{,}496 & 7.04 & 12.91 & 0.457 & 0.900 & 32.1 \\
+Free-flow now & 831{,}304 & 1.68 & 2.30 & 0.922 & 0.897 & 7.3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_e4_coverage_regimes.png}
+\caption{Empirical coverage of 90\% intervals by regime at 60 minutes. Marginal split conformal meets the target overall but covers only 46\% of outcomes under congestion; Mondrian calibration restores near-nominal coverage in peak and congested regimes.}\label{fig:coverage}
+\end{figure}
+
+Congestion onset is much harder to anticipate than congestion persistence (Table~\ref{tab:onset}). The test period contains 7{,}579, 12{,}835 and 20{,}272 onset events at the three horizons. At 60 minutes, a 45~mph threshold on the LightGBM forecast detects 41.8\% of onsets with 72.5\% precision (F1 0.530); raising the threshold to 50~mph or using the Mondrian lower bound increases recall to about 61\% at roughly 52\% precision (F1 0.569 and 0.557), with about 2.6 alarms per station per day. Ridge reaches F1 0.394.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Congestion-onset warning (speed $\ge$45 mph now and $<$45 mph at $t+h$). Onset events in the test period: 7{,}579 (15 min), 12{,}835 (30 min) and 20{,}272 (60 min). LB: lower bound of the Mondrian 90\% interval. Persistence cannot raise an onset alarm by construction (recall 0).}\label{tab:onset}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{15 min} & \multicolumn{3}{c}{30 min} & \multicolumn{3}{c}{60 min} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+Rule & Rec. & Prec. & F1 & Rec. & Prec. & F1 & Rec. & Prec. & F1 \\
+\midrule
+LightGBM $<$ 45 & 0.38 & 0.68 & 0.49 & 0.34 & 0.68 & 0.45 & 0.42 & 0.72 & 0.53 \\
+LightGBM $<$ 50 & 0.69 & 0.36 & 0.47 & 0.58 & 0.43 & 0.50 & 0.62 & 0.53 & \textbf{0.57} \\
+Mondrian LB $<$ 45 & 0.55 & 0.50 & \textbf{0.52} & 0.53 & 0.48 & \textbf{0.50} & 0.61 & 0.51 & 0.56 \\
+Ridge $<$ 45 & 0.15 & 0.72 & 0.25 & 0.14 & 0.68 & 0.23 & 0.29 & 0.63 & 0.39 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Where and why forecasts fail.}
+Network-wide metrics are dominated by free-flow hours, which make up about 94\% of the test records. Error, and the risk of overconfident intervals, concentrates in office-day peaks and congestion, which is exactly when operators need forecasts. Evaluations that report only averages can therefore overstate operational readiness, even when the averages themselves are correct.
+
+\paragraph{Weather is associated with congestion but not needed for forecasting.}
+Rain hours are associated with 18.1\% more peak congestion, yet weather features do not improve forecasts. A plausible explanation is that the effect of rain is already visible in the current traffic state: removing flow and occupancy raises the 60-minute MAE in rain hours by 0.072~mph, more than three times the increase over all hours (0.020~mph). Weather may still help at longer horizons, at finer spatial resolution, or as forecast rather than observed weather.
+
+\paragraph{Regime-aware uncertainty in practice.}
+Mondrian calibration is simple to deploy: it needs only the current speed and the clock, and it moves interval width from free flow, where intervals were too wide, to congestion, where they were far too narrow. The remaining under-coverage in rain hours is consistent with a seasonal mismatch: the July--September calibration window falls in California's dry season and contains only 3 rain hours across the three airports (2 at OAK, 1 at SFO, none at SJC), against 280 in the October--December test period, so rain-hour residuals are essentially absent from calibration. Rolling or season-matched recalibration, or a rain category in the Mondrian taxonomy, are natural remedies.
+For onset warnings, the operating point should follow the relative cost of missed onsets and false alarms. About two to three alarms per station per day at 60 minutes may be acceptable for corridor-level monitoring by operators, but not for traveller-facing alerts.
+
+\paragraph{Limitations.}
+First, the 15-minute data do not include the PeMS share of observed (non-imputed) samples, so imputed speeds cannot be separated from measured ones. Second, station coordinates come from the current PeMS configuration; two stations are missing and use corridor-average weather. Third, the analysis is observational and cannot attribute the office-day pattern to hybrid work causally. Fourth, LightGBM and Ridge are trained on a 25\% subsample, ablation and transfer use a single seed, and Chronos-Bolt is evaluated zero-shot on a 20-station subset without covariates or fine-tuning. Fifth, graph-based spatiotemporal models are not evaluated. Finally, conformal coverage is empirical and relies on approximate exchangeability between calibration and test periods~\cite{barber2023}, which the rain results show can fail across seasons.
+
+% ============================================================================
+\section{Conclusion}
+
+On 100 Bay Area freeway stations in 2023--2024, a covariate-aware global LightGBM model is the most accurate of the evaluated approaches at 15--60 minutes, beats a zero-shot foundation model, and transfers to unseen stations with less than 3\% additional error. The more important lesson concerns evaluation. Office days raise peak congestion by more than half, errors concentrate in peak and congested regimes, and a marginal conformal coverage of 0.895 hides a coverage of only 0.46 under congestion. Regime-conditional (Mondrian) calibration restores near-nominal coverage where it matters, using only information available at forecast time. Future work will add rolling and season-aware recalibration, forecast weather, graph-based baselines and fine-tuned foundation models.
+
+% ============================================================================
+% TODO: check whether TAIMMA / Springer requires these statements and their exact headings.
+\subsubsection*{Data and Code Availability.}
+Traffic data are publicly available from Caltrans PeMS and weather data from NOAA NCEI. The processing and experiment notebooks and the derived 15-minute traffic table are available at \url{https://github.com/Winnnnne/bayarea-regime-aware-speed-forecasting}.
+
+\ifdefined\discintname
+\begin{credits}
+\subsubsection{\discintname}
+The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
+\else
+\subsubsection*{Disclosure of Interests.}
+The authors have no competing interests to declare that are relevant to the content of this article.
+\fi
+
+% ============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{angelopoulos2023}
+Angelopoulos, A.N., Bates, S.: Conformal prediction: A gentle introduction. Foundations and Trends in Machine Learning \textbf{16}(4), 494--591 (2023). \doi{10.1561/2200000101}
+
+\bibitem{chronos}
+Ansari, A.F., Stella, L., Turkmen, C., et al.: Chronos: Learning the language of time series. Transactions on Machine Learning Research (2024). \url{https://arxiv.org/abs/2403.07815}
+
+\bibitem{barber2023}
+Barber, R.F., Cand\`es, E.J., Ramdas, A., Tibshirani, R.J.: Conformal prediction beyond exchangeability. The Annals of Statistics \textbf{51}(2), 816--845 (2023)
+
+\bibitem{barrero2021}
+Barrero, J.M., Bloom, N., Davis, S.J.: Why working from home will stick. NBER Working Paper 28731, National Bureau of Economic Research (2021)
+
+\bibitem{bergmeir2012}
+Bergmeir, C., Ben\'itez, J.M.: On the use of cross-validation for time series predictor evaluation. Information Sciences \textbf{191}, 192--213 (2012). \doi{10.1016/j.ins.2011.12.028}
+
+\bibitem{bostrom2020}
+Bostr\"om, H., Johansson, U.: Mondrian conformal regressors. In: Proceedings of the Ninth Symposium on Conformal and Probabilistic Prediction and Applications. PMLR, vol.~128, pp. 114--133 (2020)
+
+\bibitem{box2015}
+Box, G.E.P., Jenkins, G.M., Reinsel, G.C., Ljung, G.M.: Time Series Analysis: Forecasting and Control, 5th edn. Wiley (2015)
+
+\bibitem{pems}
+California Department of Transportation: Caltrans Performance Measurement System (PeMS). \url{https://pems.dot.ca.gov}, accessed December 2026
+
+\bibitem{xgboost}
+Chen, T., Guestrin, C.: XGBoost: A scalable tree boosting system. In: Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pp. 785--794 (2016). \doi{10.1145/2939672.2939785}
+
+\bibitem{timesfm}
+Das, A., Kong, W., Sen, R., Zhou, Y.: A decoder-only foundation model for time-series forecasting. In: Proceedings of the 41st International Conference on Machine Learning (ICML). PMLR, vol.~235 (2024)
+
+\bibitem{demsar2006}
+Dem\v{s}ar, J.: Statistical comparisons of classifiers over multiple data sets. Journal of Machine Learning Research \textbf{7}, 1--30 (2006)
+
+\bibitem{grinsztajn2022}
+Grinsztajn, L., Oyallon, E., Varoquaux, G.: Why do tree-based models still outperform deep learning on typical tabular data? In: Advances in Neural Information Processing Systems, Datasets and Benchmarks Track (2022)
+
+\bibitem{hoerl1970}
+Hoerl, A.E., Kennard, R.W.: Ridge regression: Biased estimation for nonorthogonal problems. Technometrics \textbf{12}(1), 55--67 (1970). \doi{10.1080/00401706.1970.10488634}
+
+\bibitem{lightgbm}
+Ke, G., Meng, Q., Finley, T., Wang, T., Chen, W., Ma, W., Ye, Q., Liu, T.Y.: LightGBM: A highly efficient gradient boosting decision tree. In: Advances in Neural Information Processing Systems, vol.~30, pp. 3146--3154 (2017)
+
+\bibitem{dcrnn}
+Li, Y., Yu, R., Shahabi, C., Liu, Y.: Diffusion convolutional recurrent neural network: Data-driven traffic forecasting. In: International Conference on Learning Representations (ICLR) (2018)
+
+\bibitem{sundial}
+Liu, Y., Qin, G., Shi, Z., Chen, Z., Yang, C., Huang, X., Wang, J., Long, M.: Sundial: A family of highly capable time series foundation models. In: Proceedings of the 42nd International Conference on Machine Learning (ICML). PMLR, vol.~267, pp. 39295--39317 (2025)
+
+\bibitem{ghcnh}
+NOAA National Centers for Environmental Information: Global Historical Climatology Network-hourly (GHCNh), Version 1. Stations USW00023293, USW00023234, USW00023230, 2023--2024. \doi{10.25921/jp3d-3v19}, accessed December 2026
+
+\bibitem{sklearn}
+Pedregosa, F., Varoquaux, G., Gramfort, A., et al.: Scikit-learn: Machine learning in Python. Journal of Machine Learning Research \textbf{12}, 2825--2830 (2011)
+
+\bibitem{duckdb}
+Raasveldt, M., M\"uhleisen, H.: DuckDB: An embeddable analytical database. In: Proceedings of the 2019 International Conference on Management of Data (SIGMOD), pp. 1981--1984 (2019). \doi{10.1145/3299869.3320212}
+
+\bibitem{timemoe}
+Shi, X., Wang, S., Nie, Y., Li, D., Ye, Z., Wen, Q., Jin, M.: Time-MoE: Billion-scale time series foundation models with mixture of experts. In: International Conference on Learning Representations (ICLR) (2025)
+
+\bibitem{vovk2005}
+Vovk, V., Gammerman, A., Shafer, G.: Algorithmic Learning in a Random World. Springer, New York (2005)
+
+\end{thebibliography}
+
+\end{document}
