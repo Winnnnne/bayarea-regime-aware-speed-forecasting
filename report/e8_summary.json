@@ -1,0 +1,88 @@
+{
+ "E8": [
+  {
+   "horizon": "15 min",
+   "held_out_freeway": "101",
+   "n_stations": 47,
+   "n_test": 415057,
+   "n_train_rows": 685512,
+   "MAE_seen": 1.0312,
+   "MAE_unseen_corridor": 1.0674,
+   "gap_%": 3.5111,
+   "median_station_gap_%": 2.8741,
+   "MAE_persistence": 1.1975,
+   "stations_beat_persistence": 44,
+   "wilcoxon_p_unseen_vs_seen": 0.0
+  },
+  {
+   "horizon": "15 min",
+   "held_out_freeway": "280",
+   "n_stations": 11,
+   "n_test": 97141,
+   "n_train_rows": 1151511,
+   "MAE_seen": 0.7024,
+   "MAE_unseen_corridor": 0.7118,
+   "gap_%": 1.3303,
+   "median_station_gap_%": 0.7796,
+   "MAE_persistence": 0.7901,
+   "stations_beat_persistence": 9,
+   "wilcoxon_p_unseen_vs_seen": 0.002
+  },
+  {
+   "horizon": "15 min",
+   "held_out_freeway": "880",
+   "n_stations": 42,
+   "n_test": 370902,
+   "n_train_rows": 750209,
+   "MAE_seen": 1.4048,
+   "MAE_unseen_corridor": 1.5213,
+   "gap_%": 8.2892,
+   "median_station_gap_%": 3.281,
+   "MAE_persistence": 1.6324,
+   "stations_beat_persistence": 36,
+   "wilcoxon_p_unseen_vs_seen": 0.0
+  },
+  {
+   "horizon": "60 min",
+   "held_out_freeway": "101",
+   "n_stations": 47,
+   "n_test": 414916,
+   "n_train_rows": 685513,
+   "MAE_seen": 1.7678,
+   "MAE_unseen_corridor": 1.8729,
+   "gap_%": 5.9451,
+   "median_station_gap_%": 4.5988,
+   "MAE_persistence": 2.6049,
+   "stations_beat_persistence": 47,
+   "wilcoxon_p_unseen_vs_seen": 0.0
+  },
+  {
+   "horizon": "60 min",
+   "held_out_freeway": "280",
+   "n_stations": 11,
+   "n_test": 97108,
+   "n_train_rows": 1151514,
+   "MAE_seen": 1.2069,
+   "MAE_unseen_corridor": 1.2369,
+   "gap_%": 2.4825,
+   "median_station_gap_%": 1.439,
+   "MAE_persistence": 1.6772,
+   "stations_beat_persistence": 10,
+   "wilcoxon_p_unseen_vs_seen": 0.0029
+  },
+  {
+   "horizon": "60 min",
+   "held_out_freeway": "880",
+   "n_stations": 42,
+   "n_test": 370776,
+   "n_train_rows": 750225,
+   "MAE_seen": 2.523,
+   "MAE_unseen_corridor": 2.7023,
+   "gap_%": 7.1057,
+   "median_station_gap_%": 3.3853,
+   "MAE_persistence": 3.5906,
+   "stations_beat_persistence": 42,
+   "wilcoxon_p_unseen_vs_seen": 0.0
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "E11": [
+  {
+   "horizon": "15 min",
+   "MAE_gru": 1.1361,
+   "RMSE_gru": 2.352,
+   "MAE_lightgbm_s0": 1.1453,
+   "MAE_persistence": 1.3353,
+   "stations_lightgbm_better": 38,
+   "wilcoxon_p": 0.0525
+  },
+  {
+   "horizon": "30 min",
+   "MAE_gru": 1.5499,
+   "RMSE_gru": 3.4455,
+   "MAE_lightgbm_s0": 1.6124,
+   "MAE_persistence": 1.9978,
+   "stations_lightgbm_better": 3,
+   "wilcoxon_p": 0.0
+  },
+  {
+   "horizon": "60 min",
+   "MAE_gru": 1.9147,
+   "RMSE_gru": 4.3109,
+   "MAE_lightgbm_s0": 1.989,
+   "MAE_persistence": 2.9168,
+   "stations_lightgbm_better": 9,
+   "wilcoxon_p": 0.0
+  }
+ ],
+ "epochs_run": 15,
+ "best_val_MAE": 1.5044,
+ "device": "cpu",
+ "params": 33912
+}
