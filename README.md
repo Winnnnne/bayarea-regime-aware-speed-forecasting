@@ -17,7 +17,7 @@ Using 15-minute Caltrans PeMS data from 100 stations on US-101, I-280 and I-880 
 ```
 notebooks/
   01_data_weather_rq1.ipynb   data check, NOAA weather, station coordinates, weather join, RQ1, 2017 reference   (Tables 1-2)
-  02_experiments.ipynb        features, models (incl. GRU, neighbours), ablation, transfer, interval methods, onset, Chronos   (Tables 3-8)
+  02_experiments.ipynb        features, models (incl. GRU, neighbours), ablation, transfer, interval methods, onset, Chronos   (Tables 3-7, Fig. 2)
 data/
   raw/bayarea_weather_hourly.csv      hourly weather for SJC, SFO, OAK (created by notebook 01)
   raw/d04_vds_meta.csv                PeMS District 4 station configuration used in the paper (accessed Dec 2026)
