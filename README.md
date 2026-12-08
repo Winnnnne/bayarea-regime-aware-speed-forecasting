@@ -1,4 +1,4 @@
-# Average Coverage Hides Congestion: Regime-Aware Evaluation of Post-Pandemic Freeway Speed Forecasting in the San Francisco Bay Area
+# Average Coverage Hides Congestion: Regime-Aware Evaluation of Freeway Speed Forecasting in the San Francisco Bay Area
 
 Code and derived results for the paper submitted to **TAIMMA 2027** (First International Conference on Transformative Applied Informatics and Mixed-Methods Analytics, Springer CCIS).
 
@@ -23,9 +23,25 @@ data/
   raw/d04_vds_meta.csv                PeMS District 4 station configuration used in the paper (accessed Dec 2026)
   processed/station_site.csv          station -> nearest airport (created by notebook 01)
   processed/pems_d4.parquet           15-minute PeMS table (download from the release, see below; not tracked)
-report/                               all tables (CSV), e_summary.json and figures produced by the notebooks
-paper/                                LaTeX source of the submitted paper
+  raw/PEMS-BAY.csv                    2017 reference (downloaded by notebook 01 from Zenodo; not tracked, 86 MB)
+report/                               all tables (CSV), JSON summaries and figures produced by the notebooks
+paper/main.tex                        LaTeX source of the submitted paper (Springer LNCS)
+paper/fig_coverage_heatmap.png        Fig. 2 (copy of report/fig_coverage_heatmap.png)
 ```
+
+### Where each result in the paper comes from
+
+| Paper | File in `report/` | Notebook |
+|---|---|---|
+| Table 2 (office day, rain) | `table_rq1_revised.csv`, `table_rq1_rain_matched.csv` | 01 |
+| Table 2, bottom block (2017 reference) | `prepandemic_summary.json`, `table_prepandemic_officeday.csv` | 01 |
+| Rain hours in calibration and test (Discussion) | `table_rain_hours_cal_test.csv` | 01 |
+| Table 3 (point accuracy) | `table_e1_main.csv`, `table_e1_wilcoxon.csv`, `table_e10_neighbours.csv`, `table_e11_gru.csv`, `e_summary.json`, `e10_summary.json`, `e11_summary.json` | 02 |
+| Table 4 (Chronos-Bolt) | `table_e6_chronos.csv`, `table_e12_chronos_base.csv`, `e12_summary.json` | 02 |
+| Table 5 (spatial transfer) | `table_e3_unseen.csv`, `table_e3_unseen_stations.csv`, `table_e8_corridor.csv`, `e8_summary.json` | 02 |
+| Table 6 (ablation) | `table_e2_ablation.csv` | 02 |
+| Fig. 2 and Section 6.3 (interval methods) | `table_e4_regimes_conformal.csv`, `table_e9_interval_methods.csv`, `table_e9_interval_stations.csv`, `e9_summary.json`, `fig_coverage_heatmap.png` | 02 |
+| Table 7 (onset warning) | `table_e5_onset.csv`, `table_e7_onset_baselines.csv`, `e7_summary.json` | 02 |
 
 ## Data
 
@@ -33,7 +49,10 @@ paper/                                LaTeX source of the submitted paper
 |---|---|---|
 | Traffic, 15-minute means of PeMS 5-minute station data, 100 stations, 2023–2024 | Caltrans Performance Measurement System (PeMS), District 4, https://pems.dot.ca.gov | `pems_d4.parquet` (about 54 MB) is attached to the [v1.0 release](https://github.com/Winnnnne/bayarea-regime-aware-speed-forecasting/releases/tag/v1.0). Place it in `data/processed/`. |
 | Hourly temperature and precipitation, SJC (USW00023293), SFO (USW00023234), OAK (USW00023230) | NOAA NCEI Global Historical Climatology Network-hourly (GHCNh), doi:10.25921/jp3d-3v19 | Downloaded automatically by notebook 01; a copy is in `data/raw/`. |
+| Pre-pandemic reference, PEMS-BAY (5-minute speeds, 325 sensors, 1 Jan – 30 Jun 2017) | Li et al. (ICLR 2018), public copy on Zenodo, record 4264005 | Downloaded automatically by notebook 01 to `data/raw/PEMS-BAY.csv`. |
 | Station coordinates | PeMS VDS configuration file, https://pems.dot.ca.gov/feeds/vds_config.xml | The file reflects the current network, so the version used in the paper is kept in `data/raw/d04_vds_meta.csv`. |
+
+The 100 stations are the mainline stations with the lowest identifiers (400000–400372) on the three freeways; they were selected, not sampled at random, and each has valid speeds in 99.9% of its 15-minute intervals.
 
 The weather file is converted from UTC to Pacific local time (including daylight saving time) and aggregated to one row per airport and hour. NOAA data in this repository are processed and are not the original NOAA files.
 
