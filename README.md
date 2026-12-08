@@ -8,16 +8,16 @@ Code and derived results for the paper submitted to **TAIMMA 2027** (First Inter
 
 Using 15-minute Caltrans PeMS data from 100 stations on US-101, I-280 and I-880 (2023–2024, 7.0 million records) joined with hourly weather from three airport stations (SJC, SFO, OAK), the paper
 
-- quantifies how office days (Tuesday–Thursday) and rain change weekday-peak congestion, with station-level paired tests (RQ1);
-- compares six forecasting approaches at 15, 30 and 60 minutes, a zero-shot Chronos-Bolt foundation model, transfer to unseen stations and a feature ablation (RQ2);
-- shows that marginal split conformal intervals that reach 0.895 coverage overall cover only 0.46 of outcomes under congestion, and that Mondrian (regime-conditional) calibration restores near-nominal coverage; and evaluates congestion-onset warnings (RQ3).
+- quantifies how office days (Tuesday–Thursday) and rain change weekday-peak congestion, with station-level paired tests; rain is compared with dry hours of the same month and hour, and the office-day effect with January–June 2017 at 23 stations shared with PEMS-BAY (RQ1);
+- compares ten forecasting approaches at 15, 30 and 60 minutes (including a GRU network, adjacent-station features and zero-shot Chronos-Bolt small and base), transfer to unseen stations and corridors, and a feature ablation (RQ2);
+- shows that marginal split conformal intervals that reach 0.895 coverage overall cover only 0.46 of outcomes under congestion, and compares six interval methods: Mondrian calibration restores coverage in the regimes it conditions on but not at congestion onsets, conformalized quantile regression covers most onsets with the best interval score, and adaptive conformal inference equalises stations but not regimes; it also evaluates congestion-onset warnings against calendar baselines (RQ3).
 
 ## Repository layout
 
 ```
 notebooks/
-  01_data_weather_rq1.ipynb   data check, NOAA weather, station coordinates, weather join, RQ1   (Tables 1-2, Fig. 2)
-  02_experiments.ipynb        features, models, ablation, transfer, conformal, onset, Chronos   (Tables 3-8, Figs. 3-5)
+  01_data_weather_rq1.ipynb   data check, NOAA weather, station coordinates, weather join, RQ1, 2017 reference   (Tables 1-2)
+  02_experiments.ipynb        features, models (incl. GRU, neighbours), ablation, transfer, interval methods, onset, Chronos   (Tables 3-8)
 data/
   raw/bayarea_weather_hourly.csv      hourly weather for SJC, SFO, OAK (created by notebook 01)
   raw/d04_vds_meta.csv                PeMS District 4 station configuration used in the paper (accessed Dec 2026)
