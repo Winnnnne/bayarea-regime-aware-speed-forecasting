@@ -1,4 +1,0 @@
-panel,case,n_candidates,station_index,step,timestamp
-a,Caught by CQR only,6086,47,3792,2024-11-09 12:00:00
-b,Missed by all methods,4831,49,891,2024-10-10 06:45:00
-c,"Rain, missed by Mondrian",585,50,7352,2024-12-16 14:00:00
