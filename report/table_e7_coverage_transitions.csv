@@ -1,0 +1,25 @@
+horizon,regime,n,coverage_marginal,coverage_mondrian,width_mondrian
+15 min,all,883100,0.8983,0.8992,5.1298
+15 min,"onset (free flow now, congested at t+h)",7579,0.1755,0.1823,5.144
+15 min,"recovery (congested now, free flow at t+h)",7579,0.259,0.7323,19.1012
+15 min,congested at t+h,51496,0.488,0.8252,16.2964
+15 min,free flow now and at t+h,824025,0.9298,0.9054,4.3035
+15 min,freeway 101,415057,0.9196,0.919,4.9351
+15 min,freeway 280,97141,0.9494,0.9483,4.6328
+15 min,freeway 880,370902,0.861,0.8642,5.478
+30 min,all,883000,0.8969,0.8987,7.183
+30 min,"onset (free flow now, congested at t+h)",12835,0.159,0.173,7.4251
+30 min,"recovery (congested now, free flow at t+h)",12835,0.2835,0.8099,29.1279
+30 min,congested at t+h,51496,0.4165,0.7469,22.9552
+30 min,free flow now and at t+h,818669,0.9367,0.9096,5.8469
+30 min,freeway 101,415010,0.9183,0.9192,6.8787
+30 min,freeway 280,97130,0.9521,0.9508,6.4024
+30 min,freeway 880,370860,0.8585,0.8621,7.7281
+60 min,all,882800,0.895,0.897,8.7366
+60 min,"onset (free flow now, congested at t+h)",20272,0.2125,0.2267,9.3005
+60 min,"recovery (congested now, free flow at t+h)",20272,0.4263,0.895,32.3876
+60 min,congested at t+h,51496,0.3724,0.6367,23.0438
+60 min,free flow now and at t+h,811032,0.9399,0.9136,7.237
+60 min,freeway 101,414916,0.9167,0.9183,8.4148
+60 min,freeway 280,97108,0.9504,0.9491,7.9054
+60 min,freeway 880,370776,0.8563,0.8595,9.3143

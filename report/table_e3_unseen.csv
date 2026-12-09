@@ -1,0 +1,9 @@
+horizon,model,MAE,gap_vs_seen_%
+15 min,Persistence,1.3353,16.0067
+15 min,LightGBM with station id (E1),1.1453,-0.5028
+15 min,"LightGBM no id, seen stations",1.1511,0.0
+15 min,"LightGBM no id, unseen stations",1.1734,1.9397
+60 min,Persistence,2.9168,44.4822
+60 min,LightGBM with station id (E1),1.989,-1.4791
+60 min,"LightGBM no id, seen stations",2.0188,0.0
+60 min,"LightGBM no id, unseen stations",2.0764,2.8538

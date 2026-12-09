@@ -1,0 +1,19 @@
+model,horizon,MAE,MAE_sd,RMSE,n,vs_persistence_%
+Persistence,15 min,1.3353,0.0,2.884,883100,0.0
+Seasonal naive (day),15 min,3.5692,0.0,7.3969,883100,-167.2852
+Seasonal naive (week),15 min,3.0033,0.0,6.533,883100,-124.9046
+Historical average,15 min,3.1616,0.0,5.9262,883100,-136.762
+Ridge,15 min,1.2919,0.0,2.5626,883100,3.2501
+LightGBM (global),15 min,1.1445,0.0009,2.3019,883100,14.2895
+Persistence,30 min,1.9978,0.0,4.4629,883000,0.0
+Seasonal naive (day),30 min,3.5694,0.0,7.3972,883000,-78.6647
+Seasonal naive (week),30 min,3.0034,0.0,6.5333,883000,-50.3338
+Historical average,30 min,3.1618,0.0,5.9264,883000,-58.2607
+Ridge,30 min,1.9009,0.0,3.8049,883000,4.8495
+LightGBM (global),30 min,1.6121,0.0004,3.3677,883000,19.306
+Persistence,60 min,2.9168,0.0,6.4323,882800,0.0
+Seasonal naive (day),60 min,3.5699,0.0,7.3979,882800,-22.3889
+Seasonal naive (week),60 min,3.0037,0.0,6.5338,882800,-2.9786
+Historical average,60 min,3.1622,0.0,5.927,882800,-8.4109
+Ridge,60 min,2.4676,0.0,4.7805,882800,15.4002
+LightGBM (global),60 min,1.9861,0.0021,4.1207,882800,31.9106

@@ -1,0 +1,4 @@
+site,hours,temp_missing,prcp_missing,rain_hours,hours_share
+OAK,17534,0.0,0.008,699,0.9994
+SFO,17521,0.0,0.016,873,0.9987
+SJC,17529,0.0,0.005,628,0.9991

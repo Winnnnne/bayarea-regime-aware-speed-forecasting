@@ -1,0 +1,64 @@
+{
+ "E12": [
+  {
+   "model": "chronos-bolt-small",
+   "horizon": "15 min",
+   "n": 7360,
+   "MAE_chronos": 1.1875,
+   "MAE_lightgbm_s0": 0.9933,
+   "MAE_persistence": 1.2325,
+   "coverage_10_90": 0.8697,
+   "seconds": 297.2259
+  },
+  {
+   "model": "chronos-bolt-small",
+   "horizon": "30 min",
+   "n": 7360,
+   "MAE_chronos": 1.6315,
+   "MAE_lightgbm_s0": 1.3707,
+   "MAE_persistence": 1.8801,
+   "coverage_10_90": 0.8408,
+   "seconds": 297.2259
+  },
+  {
+   "model": "chronos-bolt-small",
+   "horizon": "60 min",
+   "n": 7360,
+   "MAE_chronos": 2.3264,
+   "MAE_lightgbm_s0": 1.7803,
+   "MAE_persistence": 3.0907,
+   "coverage_10_90": 0.8003,
+   "seconds": 297.2259
+  },
+  {
+   "model": "chronos-bolt-base",
+   "horizon": "15 min",
+   "n": 7360,
+   "MAE_chronos": 1.1612,
+   "MAE_lightgbm_s0": 0.9933,
+   "MAE_persistence": 1.2325,
+   "coverage_10_90": 0.8318,
+   "seconds": 1201.4602
+  },
+  {
+   "model": "chronos-bolt-base",
+   "horizon": "30 min",
+   "n": 7360,
+   "MAE_chronos": 1.6065,
+   "MAE_lightgbm_s0": 1.3707,
+   "MAE_persistence": 1.8801,
+   "coverage_10_90": 0.8242,
+   "seconds": 1201.4602
+  },
+  {
+   "model": "chronos-bolt-base",
+   "horizon": "60 min",
+   "n": 7360,
+   "MAE_chronos": 2.3068,
+   "MAE_lightgbm_s0": 1.7803,
+   "MAE_persistence": 3.0907,
+   "coverage_10_90": 0.812,
+   "seconds": 1201.4602
+  }
+ ]
+}

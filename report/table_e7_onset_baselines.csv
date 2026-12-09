@@ -1,0 +1,13 @@
+horizon,rule,n_onsets,recall,precision,F1,alarms_per_station_day
+15 min,Seasonal naive (week) < 45,7579,0.4002,0.1386,0.2059,2.379
+15 min,Seasonal naive (day) < 45,7579,0.3535,0.1108,0.1687,2.629
+15 min,Historical average < 45,7579,0.2159,0.1487,0.1761,1.1962
+15 min,LightGBM point < 45 (check vs E5),7579,0.376,0.6838,0.4852,0.453
+30 min,Seasonal naive (week) < 45,12835,0.4561,0.2489,0.3221,2.5564
+30 min,Seasonal naive (day) < 45,12835,0.3936,0.199,0.2644,2.759
+30 min,Historical average < 45,12835,0.2758,0.2859,0.2808,1.3458
+30 min,LightGBM point < 45 (check vs E5),12835,0.3377,0.6797,0.4512,0.693
+60 min,Seasonal naive (week) < 45,20272,0.5265,0.386,0.4455,3.0057
+60 min,Seasonal naive (day) < 45,20272,0.4528,0.3207,0.3755,3.1111
+60 min,Historical average < 45,20272,0.3732,0.4696,0.4159,1.7511
+60 min,LightGBM point < 45 (check vs E5),20272,0.4181,0.7249,0.5303,1.2709
