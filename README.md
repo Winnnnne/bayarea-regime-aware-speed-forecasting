@@ -4,6 +4,11 @@ Code and derived results for the paper submitted to **TAIMMA 2027** (First Inter
 
 **Authors:** Vu Nguyen, Tuan Anh Tran, Thu Le (FPT University, Ho Chi Minh City, Viet Nam)
 
+
+## TAIMMA 2027 version
+
+The folder [`taimma2027/`](taimma2027/) holds the code, results and figures of the follow-up paper *A Regime-Resolved and Cost-Aware Calibration Methodology for Freeway Speed Forecasts at Congestion Onsets in the San Francisco Bay Area*, which reuses the data and split of this evaluation and adds transition-aware Mondrian calibration, conformal PID control, conditional-guarantee calibration, alert cost analysis and a coding of missed onsets. See [`taimma2027/README.md`](taimma2027/README.md).
+
 ## What the paper does
 
 Using 15-minute Caltrans PeMS data from 100 stations on US-101, I-280 and I-880 (2023–2024, 7.0 million records) joined with hourly weather from three airport stations (SJC, SFO, OAK), the paper
