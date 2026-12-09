@@ -1,0 +1,121 @@
+horizon,rule,cost_ratio,cost_per_station_day
+15 min,interval LB < 45: Marginal,1,0.8073
+15 min,interval LB < 45: Marginal,2,1.1828
+15 min,interval LB < 45: Marginal,5,2.3095
+15 min,interval LB < 45: Marginal,10,4.1872
+15 min,interval LB < 45: Marginal,20,7.9426
+15 min,interval LB < 45: Mondrian-4,1,0.8241
+15 min,interval LB < 45: Mondrian-4,2,1.1974
+15 min,interval LB < 45: Mondrian-4,5,2.3172
+15 min,interval LB < 45: Mondrian-4,10,4.1835
+15 min,interval LB < 45: Mondrian-4,20,7.9161
+15 min,interval LB < 45: CQR,1,2.3395
+15 min,interval LB < 45: CQR,2,2.4802
+15 min,interval LB < 45: CQR,5,2.9025
+15 min,interval LB < 45: CQR,10,3.6063
+15 min,interval LB < 45: CQR,20,5.0139
+15 min,interval LB < 45: ACI,1,1.104
+15 min,interval LB < 45: ACI,2,1.4088
+15 min,interval LB < 45: ACI,5,2.3232
+15 min,interval LB < 45: ACI,10,3.8471
+15 min,interval LB < 45: ACI,20,6.8949
+15 min,interval LB < 45: PID tracker,1,1.0703
+15 min,interval LB < 45: PID tracker,2,1.3667
+15 min,interval LB < 45: PID tracker,5,2.256
+15 min,interval LB < 45: PID tracker,10,3.738
+15 min,interval LB < 45: PID tracker,20,6.7022
+15 min,interval LB < 45: TAM,1,1.2716
+15 min,interval LB < 45: TAM,2,1.5284
+15 min,interval LB < 45: TAM,5,2.2986
+15 min,interval LB < 45: TAM,10,3.5823
+15 min,interval LB < 45: TAM,20,6.1497
+15 min,interval LB < 45: TAM-CQR,1,2.3577
+15 min,interval LB < 45: TAM-CQR,2,2.4972
+15 min,interval LB < 45: TAM-CQR,5,2.9155
+15 min,interval LB < 45: TAM-CQR,10,3.6128
+15 min,interval LB < 45: TAM-CQR,20,5.0074
+15 min,"point forecast < tau (tau chosen on calibration, tau=45)",1,0.6589
+15 min,"point forecast < tau (tau chosen on calibration, tau=47)",2,1.157
+15 min,"point forecast < tau (tau chosen on calibration, tau=49)",5,2.2393
+15 min,"point forecast < tau (tau chosen on calibration, tau=51)",10,3.5304
+15 min,"point forecast < tau (tau chosen on calibration, tau=52)",20,5.5653
+30 min,interval LB < 45: Marginal,1,1.3618
+30 min,interval LB < 45: Marginal,2,2.0393
+30 min,interval LB < 45: Marginal,5,4.0718
+30 min,interval LB < 45: Marginal,10,7.4593
+30 min,interval LB < 45: Marginal,20,14.2343
+30 min,interval LB < 45: Mondrian-4,1,1.4441
+30 min,interval LB < 45: Mondrian-4,2,2.1066
+30 min,interval LB < 45: Mondrian-4,5,4.0941
+30 min,interval LB < 45: Mondrian-4,10,7.4066
+30 min,interval LB < 45: Mondrian-4,20,14.0316
+30 min,interval LB < 45: CQR,1,4.228
+30 min,interval LB < 45: CQR,2,4.4759
+30 min,interval LB < 45: CQR,5,5.2193
+30 min,interval LB < 45: CQR,10,6.4585
+30 min,interval LB < 45: CQR,20,8.9367
+30 min,interval LB < 45: ACI,1,2.2284
+30 min,interval LB < 45: ACI,2,2.7401
+30 min,interval LB < 45: ACI,5,4.2753
+30 min,interval LB < 45: ACI,10,6.834
+30 min,interval LB < 45: ACI,20,11.9514
+30 min,interval LB < 45: PID tracker,1,2.0443
+30 min,interval LB < 45: PID tracker,2,2.5441
+30 min,interval LB < 45: PID tracker,5,4.0435
+30 min,interval LB < 45: PID tracker,10,6.5424
+30 min,interval LB < 45: PID tracker,20,11.5402
+30 min,interval LB < 45: TAM,1,1.6424
+30 min,interval LB < 45: TAM,2,2.223
+30 min,interval LB < 45: TAM,5,3.965
+30 min,interval LB < 45: TAM,10,6.8683
+30 min,interval LB < 45: TAM,20,12.6748
+30 min,interval LB < 45: TAM-CQR,1,4.2299
+30 min,interval LB < 45: TAM-CQR,2,4.477
+30 min,interval LB < 45: TAM-CQR,5,5.2182
+30 min,interval LB < 45: TAM-CQR,10,6.4535
+30 min,interval LB < 45: TAM-CQR,20,8.9241
+30 min,"point forecast < tau (tau chosen on calibration, tau=44)",1,1.1445
+30 min,"point forecast < tau (tau chosen on calibration, tau=47)",2,2.0042
+30 min,"point forecast < tau (tau chosen on calibration, tau=50)",5,3.965
+30 min,"point forecast < tau (tau chosen on calibration, tau=52)",10,6.4254
+30 min,"point forecast < tau (tau chosen on calibration, tau=54)",20,9.9896
+60 min,interval LB < 45: Marginal,1,1.9509
+60 min,interval LB < 45: Marginal,2,2.8478
+60 min,interval LB < 45: Marginal,5,5.5387
+60 min,interval LB < 45: Marginal,10,10.0235
+60 min,interval LB < 45: Marginal,20,18.993
+60 min,interval LB < 45: Mondrian-4,1,2.1283
+60 min,interval LB < 45: Mondrian-4,2,2.9964
+60 min,interval LB < 45: Mondrian-4,5,5.6009
+60 min,interval LB < 45: Mondrian-4,10,9.9416
+60 min,interval LB < 45: Mondrian-4,20,18.6232
+60 min,interval LB < 45: CQR,1,5.9248
+60 min,interval LB < 45: CQR,2,6.2266
+60 min,interval LB < 45: CQR,5,7.1322
+60 min,interval LB < 45: CQR,10,8.6414
+60 min,interval LB < 45: CQR,20,11.6599
+60 min,interval LB < 45: ACI,1,3.6482
+60 min,interval LB < 45: ACI,2,4.2882
+60 min,interval LB < 45: ACI,5,6.2082
+60 min,interval LB < 45: ACI,10,9.4082
+60 min,interval LB < 45: ACI,20,15.8082
+60 min,interval LB < 45: PID tracker,1,2.7549
+60 min,interval LB < 45: PID tracker,2,3.421
+60 min,interval LB < 45: PID tracker,5,5.4192
+60 min,interval LB < 45: PID tracker,10,8.7497
+60 min,interval LB < 45: PID tracker,20,15.4105
+60 min,interval LB < 45: TAM,1,2.0645
+60 min,interval LB < 45: TAM,2,2.9077
+60 min,interval LB < 45: TAM,5,5.4375
+60 min,interval LB < 45: TAM,10,9.6538
+60 min,interval LB < 45: TAM,20,18.0864
+60 min,interval LB < 45: TAM-CQR,1,5.9252
+60 min,interval LB < 45: TAM-CQR,2,6.2272
+60 min,interval LB < 45: TAM-CQR,5,7.133
+60 min,interval LB < 45: TAM-CQR,10,8.6428
+60 min,interval LB < 45: TAM-CQR,20,11.6624
+60 min,"point forecast < tau (tau chosen on calibration, tau=45)",1,1.632
+60 min,"point forecast < tau (tau chosen on calibration, tau=48)",2,2.7888
+60 min,"point forecast < tau (tau chosen on calibration, tau=51)",5,5.3617
+60 min,"point forecast < tau (tau chosen on calibration, tau=53)",10,8.5766
+60 min,"point forecast < tau (tau chosen on calibration, tau=55)",20,13.1399

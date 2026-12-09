@@ -1,0 +1,37 @@
+horizon,method,regime,n,coverage,width,interval_score,ci_lo,ci_hi
+15 min,GCC (overlapping groups),all,883100,0.9004,5.1827,9.3326,0.8862,0.9143
+15 min,GCC (overlapping groups),office-day peak,121600,0.8997,9.0552,15.6104,0.8878,0.9124
+15 min,GCC (overlapping groups),Mon/Fri peak,76800,0.8894,7.4614,12.8258,0.8765,0.9027
+15 min,GCC (overlapping groups),off-peak and weekend,684700,0.9018,4.2393,7.8259,0.8862,0.917
+15 min,GCC (overlapping groups),rain (previous hour),36096,0.9017,5.8469,9.0653,0.8879,0.9166
+15 min,GCC (overlapping groups),congested now,51496,0.9072,18.5757,27.1883,0.8895,0.9227
+15 min,GCC (overlapping groups),free-flow now,831604,0.9,4.3533,8.2269,0.885,0.9144
+15 min,GCC (overlapping groups),onset,7579,0.5841,16.284,105.0027,0.5417,0.6243
+15 min,GCC (overlapping groups),recovery,7579,0.7372,20.0282,50.763,0.7104,0.7643
+15 min,GCC (overlapping groups),congested at t+h,51496,0.8847,18.0246,35.1711,0.8621,0.9042
+15 min,GCC (overlapping groups),"onset, forecast below 50",5217,0.8486,21.6143,34.4031,0.8234,0.8729
+15 min,GCC (overlapping groups),"onset, forecast at least 50",2362,0.0,4.5107,260.9377,0.0,0.0
+30 min,GCC (overlapping groups),all,883000,0.8986,7.1696,13.2144,0.8849,0.9119
+30 min,GCC (overlapping groups),office-day peak,121600,0.8973,13.7693,22.8303,0.8843,0.9107
+30 min,GCC (overlapping groups),Mon/Fri peak,76800,0.8848,11.0029,19.7288,0.8701,0.8997
+30 min,GCC (overlapping groups),off-peak and weekend,684600,0.9004,5.5673,10.7755,0.8856,0.9147
+30 min,GCC (overlapping groups),rain (previous hour),36096,0.8599,7.3372,13.6323,0.8401,0.8789
+30 min,GCC (overlapping groups),congested now,51496,0.9086,29.0019,39.5544,0.8899,0.9255
+30 min,GCC (overlapping groups),free-flow now,831504,0.898,5.8175,11.5831,0.8834,0.9119
+30 min,GCC (overlapping groups),onset,12835,0.5012,19.6638,157.7921,0.457,0.5405
+30 min,GCC (overlapping groups),recovery,12835,0.8136,29.5627,53.1097,0.784,0.8398
+30 min,GCC (overlapping groups),congested at t+h,51496,0.8307,26.5347,65.6457,0.7978,0.8568
+30 min,GCC (overlapping groups),"onset, forecast below 50",7493,0.8585,29.3715,45.4937,0.8285,0.8872
+30 min,GCC (overlapping groups),"onset, forecast at least 50",5342,0.0,6.0472,315.3082,0.0,0.0
+60 min,GCC (overlapping groups),all,882800,0.8986,8.6551,16.2512,0.8851,0.912
+60 min,GCC (overlapping groups),office-day peak,121600,0.8974,16.8924,27.8122,0.8847,0.9104
+60 min,GCC (overlapping groups),Mon/Fri peak,76800,0.8815,13.1342,24.4821,0.8663,0.896
+60 min,GCC (overlapping groups),off-peak and weekend,684400,0.9007,6.689,13.2735,0.8857,0.915
+60 min,GCC (overlapping groups),rain (previous hour),36096,0.8757,9.7691,17.7319,0.8569,0.8939
+60 min,GCC (overlapping groups),congested now,51496,0.9028,32.6463,45.1302,0.883,0.919
+60 min,GCC (overlapping groups),free-flow now,831304,0.8983,7.169,14.4623,0.8842,0.912
+60 min,GCC (overlapping groups),onset,20272,0.543,23.2858,158.8382,0.4991,0.5815
+60 min,GCC (overlapping groups),recovery,20272,0.8965,32.431,44.509,0.8775,0.9147
+60 min,GCC (overlapping groups),congested at t+h,51496,0.7636,29.0461,90.1372,0.717,0.7985
+60 min,GCC (overlapping groups),"onset, forecast below 50",12514,0.8796,33.2017,47.2612,0.8536,0.9058
+60 min,GCC (overlapping groups),"onset, forecast at least 50",7758,0.0,7.291,338.8168,0.0,0.0
