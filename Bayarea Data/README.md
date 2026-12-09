@@ -12,12 +12,12 @@ Data: the files in `data/raw/` and `data/processed/station_site.csv` of this rep
 
 | Step | Command | Output |
 |---|---|---|
-| 0 | `python taimma2027/code/s0_rq1.py . <results>` | `s0_rq1_rerun.csv` (office-day and rain effects) |
-| 1 | `python taimma2027/code/s1_models.py . <results>` | `s1_preds.npz` (LightGBM point and quantile forecasts, 3 horizons; about 12 minutes on 2 CPUs) |
-| 2 | `python taimma2027/code/s2_intervals.py <results>` | `s2_*.csv`, `s2_missed_onset_coding.json`, `s2_h4_bounds.npz` (Marginal, Mondrian-4, CQR, ACI, PID tracker, TAM, TAM-CQR; station bootstrap; alert cost; coding of missed onsets) |
-| 3 | `python taimma2027/code/s3_gcc.py <results> > <results>/s3.log` | `s3_gcc.csv` (overlapping groups after Gibbs, Cherian and Candès 2025, approximated by a compressed LP with at most 300 atoms per group pattern; about 25 minutes) |
-| 4 | `python taimma2027/code/s4_figs.py <results> <figs>` and `python taimma2027/code/pipBA.py <figs>` | `fig_results`, `fig_episodes`, `fig_pipeline` |
-| 5 | `python taimma2027/code/build_tables.py <results> <paper>` | `numbers.tex` and `tab_*.tex`; every number in the paper comes from these files |
+| 0 | `python "Bayarea Data/code/s0_rq1.py" . <results>` | `s0_rq1_rerun.csv` (office-day and rain effects) |
+| 1 | `python "Bayarea Data/code/s1_models.py" . <results>` | `s1_preds.npz` (LightGBM point and quantile forecasts, 3 horizons; about 12 minutes on 2 CPUs) |
+| 2 | `python "Bayarea Data/code/s2_intervals.py" <results>` | `s2_*.csv`, `s2_missed_onset_coding.json`, `s2_h4_bounds.npz` (Marginal, Mondrian-4, CQR, ACI, PID tracker, TAM, TAM-CQR; station bootstrap; alert cost; coding of missed onsets) |
+| 3 | `python "Bayarea Data/code/s3_gcc.py" <results> > <results>/s3.log` | `s3_gcc.csv` (overlapping groups after Gibbs, Cherian and Candès 2025, approximated by a compressed LP with at most 300 atoms per group pattern; about 25 minutes) |
+| 4 | `python "Bayarea Data/code/s4_figs.py" <results> <figs>` and `python "Bayarea Data/code/pipBA.py" <figs>` | `fig_results`, `fig_episodes`, `fig_pipeline` |
+| 5 | `python "Bayarea Data/code/build_tables.py" <results> <paper>` | `numbers.tex` and `tab_*.tex`; every number in the paper comes from these files |
 
 `crossref_doi.py` and `crossref_lookup.py` only check reference metadata against Crossref.
 
