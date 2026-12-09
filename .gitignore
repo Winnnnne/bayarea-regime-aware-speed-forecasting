@@ -8,4 +8,3 @@ data/processed/pems_d4_wx3.parquet
 __pycache__/
 .venv/
 .DS_Store
-*.npz
