@@ -1,4 +1,0 @@
-year,n_stations,cong_office,cong_monfri,office_vs_monfri_%,mean_gap_points,speed_office,speed_monfri,stations_office_more_congested
-2017,23,0.2945,0.2338,25.9605,0.0607,50.805,53.3347,22
-2023,23,0.2662,0.1478,80.1563,0.1185,52.1186,56.6944,22
-2024,23,0.2634,0.1399,88.3248,0.1236,51.9063,56.4556,18

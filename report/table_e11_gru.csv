@@ -1,4 +1,0 @@
-horizon,MAE_gru,RMSE_gru,MAE_lightgbm_s0,MAE_persistence,stations_lightgbm_better,wilcoxon_p
-15 min,1.1361,2.352,1.1453,1.3353,38,0.0525
-30 min,1.5499,3.4455,1.6124,1.9978,3,0.0
-60 min,1.9147,4.3109,1.989,2.9168,9,0.0

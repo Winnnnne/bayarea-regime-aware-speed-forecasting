@@ -1,7 +1,0 @@
-model,horizon,n,MAE_chronos,MAE_lightgbm_s0,MAE_persistence,coverage_10_90,seconds
-chronos-bolt-small,15 min,7360,1.1875,0.9933,1.2325,0.8697,297.2259
-chronos-bolt-small,30 min,7360,1.6315,1.3707,1.8801,0.8408,297.2259
-chronos-bolt-small,60 min,7360,2.3264,1.7803,3.0907,0.8003,297.2259
-chronos-bolt-base,15 min,7360,1.1612,0.9933,1.2325,0.8318,1201.4602
-chronos-bolt-base,30 min,7360,1.6065,1.3707,1.8801,0.8242,1201.4602
-chronos-bolt-base,60 min,7360,2.3068,1.7803,3.0907,0.812,1201.4602

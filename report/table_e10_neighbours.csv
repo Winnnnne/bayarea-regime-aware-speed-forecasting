@@ -1,7 +1,0 @@
-horizon,model,MAE,RMSE,MAE_congested_now,onset_F1_lt45,onset_recall,onset_precision,stations_improved,wilcoxon_p
-15 min,LightGBM,1.1453,2.3029,3.8583,0.4852,0.376,0.6838,,
-15 min,LightGBM + neighbours,1.1463,2.2922,3.8431,0.4818,0.3764,0.6691,53.0,0.6475
-30 min,LightGBM,1.6124,3.3689,6.016,0.4512,0.3377,0.6797,,
-30 min,LightGBM + neighbours,1.6154,3.3537,5.993,0.4569,0.3461,0.6721,45.0,0.6951
-60 min,LightGBM,1.989,4.1236,7.0414,0.5303,0.4181,0.7249,,
-60 min,LightGBM + neighbours,1.9912,4.1145,7.0341,0.5332,0.4211,0.7264,42.0,0.3221
